@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎛️ ADMIN CONTROL PANEL</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,100..900&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body { background: #0b0e17; color: #fff; padding: 20px; min-height: 100vh; }
+        .admin-header {
+            background: rgba(255,255,255,0.05);
+            padding: 20px;
+            border-radius: 20px;
+            margin-bottom: 30px;
+            border-left: 5px solid #ffd700;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        .admin-header h1 {
+            font-size: 1.8rem;
+            background: linear-gradient(135deg, #ffd700, #ff6b6b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .admin-header .status-badge {
+            background: rgba(255,215,0,0.1);
+            padding: 8px 20px;
+            border-radius: 40px;
+            border: 1px solid rgba(255,215,0,0.2);
+        }
+        .admin-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+        .admin-card {
+            background: rgba(255,255,255,0.03);
+            padding: 20px;
+            border-radius: 20px;
+            border: 1px solid rgba(255,255,255,0.05);
+            backdrop-filter: blur(10px);
+        }
+        .admin-card h4 {
+            color: #8af;
+            margin-bottom: 15px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .admin-card button, .admin-card input, .admin-card select {
+            width: 100%;
+            padding: 10px 15px;
+            margin: 5px 0;
+            border-radius: 40px;
+            border: none;
+            background: rgba(255,255,255,0.05);
+            color: #fff;
+            font-weight: 500;
+            transition: 0.2s;
+        }
+        .admin-card button {
+            background: #1a3a6a;
+            color: white;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        .admin-card button:hover { background: #2a5a8a; transform: scale(1.02); }
+        .admin-card input, .admin-card select { background: rgba(0,0,0,0.3); }
+        .hotkey-hint {
+            font-size: 0.7rem;
+            color: #667;
+            margin-top: 5px;
+            padding: 5px 10px;
+            background: rgba(255,255,255,0.03);
+            border-radius: 10px;
+        }
+        .blink { animation: blink 1s infinite; }
+        @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.2} }
+        .btn-success { background: #4caf50 !important; }
+        .btn-success:hover { background: #66bb6a !important; }
+        .btn-danger { background: #f44336 !important; }
+        .btn-danger:hover { background: #ef5350 !important; }
+        .btn-warning { background: #ff9800 !important; }
+        .btn-warning:hover { background: #ffa726 !important; }
+        .btn-primary { background: #2196f3 !important; }
+        .btn-primary:hover { background: #42a5f5 !important; }
+        .preview-btn {
+            background: #2a5a8a !important;
+            border: 1px solid rgba(255,215,0,0.2) !important;
+        }
+        .preview-btn:hover { background: #3a7a9a !important; }
+        .video-controls { display: flex; gap: 6px; flex-wrap: wrap; }
+        .video-controls button { flex: 1; min-width: 60px; font-size: 0.8rem; }
+        .video-status {
+            padding: 8px 12px;
+            border-radius: 10px;
+            font-size: 0.8rem;
+            text-align: center;
+            margin-top: 5px;
+            background: rgba(0,0,0,0.3);
+            color: #aab;
+        }
+        .video-status.active { background: rgba(76,175,80,0.2); color: #4caf50; border: 1px solid #4caf50; }
+        .video-status.error { background: rgba(244,67,54,0.2); color: #f44336; border: 1px solid #f44336; }
+        .video-help {
+            background: rgba(33,150,243,0.05);
+            border: 1px solid rgba(33,150,243,0.2);
+            border-radius: 10px;
+            padding: 8px;
+            margin-top: 8px;
+            font-size: 0.7rem;
+            color: #aab;
+        }
+        .video-help strong { color: #42a5f5; }
+        @media (max-width: 600px) {
+            .admin-grid { grid-template-columns: 1fr; }
+            .admin-header { flex-direction: column; align-items: stretch; }
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-header">
+        <h1>🎛️ ADMIN CONTROL PANEL</h1>
+        <div class="status-badge">
+            <span class="blink" style="color:#ff3b3b;">●</span> 
+            <span id="adminStatus">LIVE CONTROL</span>
+        </div>
+        <button onclick="window.open('scoreboard.html', '_blank')" class="preview-btn" style="padding:10px 25px; border-radius:40px; border:none; color:white; cursor:pointer;">
+            👁️ Preview Scoreboard
+        </button>
+    </div>
+    
+    <div class="admin-grid">
+        <!-- MATCH -->
+        <div class="admin-card"><h4>⚙️ MATCH</h4>
+            <input id="inputMatchTitle" placeholder="Match Title" value="UCL Final">
+            <input id="inputTournament" placeholder="Tournament" value="UEFA Champions League">
+            <input id="inputStadium" placeholder="Stadium" value="Santiago Bernabéu">
+            <input id="inputReferee" placeholder="Referee" value="M. Oliver">
+            <input id="inputWeather" placeholder="Weather" value="☀️ 22°C">
+            <input id="inputAttendance" placeholder="Attendance" value="78,000">
+        </div>
+        
+        <!-- TEAMS -->
+        <div class="admin-card"><h4>🏷️ TEAMS</h4>
+            <input id="inputTeamA" placeholder="Team A" value="Real Madrid">
+            <input id="inputTeamB" placeholder="Team B" value="Bayern">
+            <input id="inputTeamALogo" placeholder="Logo URL A" value="https://upload.wikimedia.org/wikipedia/en/thumb/5/56/Real_Madrid_CF.svg/1200px-Real_Madrid_CF.svg.png">
+            <input id="inputTeamBLogo" placeholder="Logo URL B" value="https://upload.wikimedia.org/wikipedia/en/thumb/2/2a/Bayern_Munich_Logo.svg/1200px-Bayern_Munich_Logo.svg.png">
+            <input id="inputTeamAFlag" placeholder="Flag A" value="🇪🇸">
+            <input id="inputTeamBFlag" placeholder="Flag B" value="🇩🇪">
+            <button id="btnUpdateTeams" class="btn-primary">🔄 Update Teams</button>
+        </div>
+        
+        <!-- SCORE -->
+        <div class="admin-card"><h4>📊 SCORE</h4>
+            <button id="btnGoalA" class="btn-success">⚽ Goal A</button>
+            <button id="btnGoalB" class="btn-success">⚽ Goal B</button>
+            <button id="btnResetScore" class="btn-danger">🔄 Reset Score</button>
+            <select id="matchStatusSelect">
+                <option>Pre Match</option><option>First Half</option><option>Half Time</option>
+                <option>Second Half</option><option>Extra Time</option><option>Penalties</option><option>Full Time</option>
+            </select>
+            <input id="inputGoalScorer" placeholder="Goal Scorer Name">
+            <button id="btnAddGoalScorer" class="btn-warning">➕ Add Scorer</button>
+            <div class="hotkey-hint">⌨️ G = Goal A | O = Own Goal</div>
+        </div>
+        
+        <!-- CLOCK -->
+        <div class="admin-card"><h4>⏱️ CLOCK</h4>
+            <button id="btnTimerStart" class="btn-success">▶️ Start</button>
+            <button id="btnTimerPause" class="btn-warning">⏸️ Pause</button>
+            <button id="btnTimerReset" class="btn-danger">⏹️ Reset</button>
+            <input id="inputInjuryTime" placeholder="Injury +min" value="0">
+            <div class="hotkey-hint">⌨️ Space = Start/Pause</div>
+        </div>
+        
+        <!-- EVENTS -->
+        <div class="admin-card"><h4>🎯 EVENTS</h4>
+            <button id="btnAddGoal" class="btn-success">⚽ Goal</button>
+            <button id="btnAddOwnGoal" class="btn-warning">🚫 Own Goal</button>
+            <button id="btnAddYellow" class="btn-warning">🟨 Yellow</button>
+            <button id="btnAddRed" class="btn-danger">🟥 Red</button>
+            <button id="btnAddSub" class="btn-success">🔄 Substitution</button>
+            <button id="btnAddVAR" class="btn-warning">📹 VAR</button>
+            <button id="btnPenalty" class="btn-success">⚽ Penalty</button>
+            <div class="hotkey-hint">⌨️ P=Goal Y=Yellow R=Red S=Sub V=VAR</div>
+        </div>
+        
+        <!-- STATS -->
+        <div class="admin-card"><h4>📈 STATS</h4>
+            <input id="inputPossession" placeholder="Possession %" value="50"><br>
+            <input id="inputShots" placeholder="Shots" value="12"><br>
+            <input id="inputOnTarget" placeholder="On Target" value="6"><br>
+            <input id="inputCorners" placeholder="Corners" value="4"><br>
+            <input id="inputMomentum" placeholder="Momentum (0-100)" value="50"><br>
+            <button id="btnUpdateStats" class="btn-warning">📊 Update Stats</button>
+        </div>
+        
+        <!-- TICKER -->
+        <div class="admin-card"><h4>📝 TICKER</h4>
+            <input id="inputTicker" placeholder="Ticker text">
+            <button id="btnUpdateTicker" class="btn-warning">📢 Update</button>
+        </div>
+        
+        <!-- CHAT -->
+        <div class="admin-card"><h4>💬 CHAT</h4>
+            <input id="inputChat" placeholder="Chat message">
+            <button id="btnSendChat" class="btn-success">💬 Send</button>
+            <button id="btnToggleChat" class="btn-warning">👁️ Toggle Chat</button>
+        </div>
+        
+        <!-- VIDEO -->
+        <div class="admin-card" style="background:linear-gradient(135deg, rgba(33,150,243,0.08), rgba(76,175,80,0.08)); border:2px solid rgba(33,150,243,0.25);">
+            <h4>🎬 VIDEO <span style="font-size:0.6rem; color:#4caf50; font-weight:400;">(Background)</span></h4>
+            
+            <div style="background:rgba(0,0,0,0.3); padding:12px; border-radius:12px; margin-bottom:10px;">
+                <label style="color:#aab; font-size:0.8rem;">📁 Video File:</label>
+                <input type="file" id="videoFile" accept="video/*">
+                
+                <label style="color:#aab; font-size:0.8rem; margin-top:8px; display:block;">🔗 Video URL:</label>
+                <input id="videoUrl" placeholder="https://www.youtube.com/watch?v=... or Twitch URL">
+                
+                <div class="video-controls" style="margin-top:8px;">
+                    <button id="btnPlayVideo" class="btn-success">▶️ Play</button>
+                    <button id="btnPauseVideo" class="btn-warning">⏸️ Pause</button>
+                    <button id="btnStopVideo" class="btn-danger">⏹️ Stop</button>
+                    <button id="btnToggleVideo" class="btn-primary">📺 Toggle</button>
+                </div>
+                
+                <div id="videoStatus" class="video-status">
+                    ⏸️ No video playing
+                </div>
+                
+                <div class="video-help">
+                    <strong>📺 YouTube Live:</strong> Paste the video URL from browser<br>
+                    <strong>📺 Twitch:</strong> https://www.twitch.tv/channelname
+                </div>
+            </div>
+            
+            <div style="background:rgba(0,0,0,0.3); padding:10px; border-radius:12px;">
+                <label style="font-size:0.7rem; color:#aab;">Opacity: <span id="opacityValue">30%</span></label>
+                <input type="range" id="videoOpacity" min="0" max="100" value="30" style="width:100%;">
+            </div>
+        </div>
+        
+        <!-- VIEW -->
+        <div class="admin-card"><h4>🎬 VIEW</h4>
+            <button id="btnFullscreen" class="btn-success">⛶ Fullscreen</button>
+            <button id="btnGreenScreen" class="btn-warning">🟢 Green Screen</button>
+            <button id="btnPenaltyMode" class="btn-success">⚽ Penalty Mode</button>
+            <div class="hotkey-hint">⌨️ F = Fullscreen</div>
+        </div>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+    <script src="firebase-config.js"></script>
+
+    <script>
+        // ============================================
+        // সম্পূর্ণ JavaScript - Firebase + LocalStorage
+        // ============================================
+        let state = {
+            scoreA: 0, scoreB: 0,
+            timer: 0, timerRunning: false,
+            status: 'Pre Match',
+            events: [],
+            chatVisible: false,
+            greenScreen: false,
+            penaltyMode: false,
+            penaltyScoreA: 0, penaltyScoreB: 0,
+            penalties: [],
+            goalScorers: [],
+            stats: { possession:50, shots:12, onTarget:6, corners:4, fouls:8, yellow:1, red:0, xg:1.8 },
+            momentum: 50,
+            videoActive: false,
+            teamA: 'Real Madrid', teamB: 'Bayern',
+            teamALogo: 'https://upload.wikimedia.org/wikipedia/en/thumb/5/56/Real_Madrid_CF.svg/1200px-Real_Madrid_CF.svg.png',
+            teamBLogo: 'https://upload.wikimedia.org/wikipedia/en/thumb/2/2a/Bayern_Munich_Logo.svg/1200px-Bayern_Munich_Logo.svg.png',
+            teamAFlag: '🇪🇸', teamBFlag: '🇩🇪',
+            stadium: 'Santiago Bernabéu', referee: 'M. Oliver',
+            weather: '☀️ 22°C', attendance: '78,000',
+            tournament: 'UEFA Champions League',
+            commentaries: []
+        };
+
+        const $ = id => document.getElementById(id);
+
+        // ============================================
+        // স্টেট সেভ (LocalStorage + Firebase)
+        // ============================================
+        function saveState() {
+            // LocalStorage
+            localStorage.setItem('broadcastState', JSON.stringify(state));
+            
+            // Firebase
+            try {
+                saveToFirebase('matchData', state);
+                document.getElementById('adminStatus').innerHTML = '✅ Synced to Cloud';
+            } catch(e) {
+                document.getElementById('adminStatus').innerHTML = '⚠️ Local Only';
+            }
+        }
+
+        // ============================================
+        // স্টেট লোড (LocalStorage + Firebase)
+        // ============================================
+        function loadState() {
+            // LocalStorage থেকে লোড
+            const saved = localStorage.getItem('broadcastState');
+            if (saved) {
+                try {
+                    const parsed = JSON.parse(saved);
+                    Object.assign(state, parsed);
+                    updateUIFromState();
+                } catch(e) {}
+            }
+            
+            // Firebase থেকে লোড (রিয়েল-টাইম)
+            try {
+                listenToFirebase('matchData', (data) => {
+                    if (data) {
+                        Object.assign(state, data);
+                        updateUIFromState();
+                        document.getElementById('adminStatus').innerHTML = '🔄 Synced from Cloud';
+                    }
+                });
+            } catch(e) {
+                console.log('Firebase listen error:', e);
+            }
+        }
+
+        // ============================================
+        // UI আপডেট (admin panel)
+        // ============================================
+        function updateUIFromState() {
+            if (state.teamA) $('inputTeamA').value = state.teamA;
+            if (state.teamB) $('inputTeamB').value = state.teamB;
+            if (state.teamALogo) $('inputTeamALogo').value = state.teamALogo;
+            if (state.teamBLogo) $('inputTeamBLogo').value = state.teamBLogo;
+            if (state.teamAFlag) $('inputTeamAFlag').value = state.teamAFlag;
+            if (state.teamBFlag) $('inputTeamBFlag').value = state.teamBFlag;
+            if (state.stadium) $('inputStadium').value = state.stadium;
+            if (state.referee) $('inputReferee').value = state.referee;
+            if (state.weather) $('inputWeather').value = state.weather;
+            if (state.attendance) $('inputAttendance').value = state.attendance;
+            if (state.tournament) $('inputTournament').value = state.tournament;
+            if (state.stats) {
+                $('inputPossession').value = state.stats.possession;
+                $('inputShots').value = state.stats.shots;
+                $('inputOnTarget').value = state.stats.onTarget;
+                $('inputCorners').value = state.stats.corners;
+            }
+            if (state.momentum) $('inputMomentum').value = state.momentum;
+            if (state.status) $('matchStatusSelect').value = state.status;
+        }
+
+        // ============================================
+        // টিম আপডেট
+        // ============================================
+        function updateTeams() {
+            state.teamA = $('inputTeamA').value;
+            state.teamB = $('inputTeamB').value;
+            state.teamALogo = $('inputTeamALogo').value;
+            state.teamBLogo = $('inputTeamBLogo').value;
+            state.teamAFlag = $('inputTeamAFlag').value;
+            state.teamBFlag = $('inputTeamBFlag').value;
+            saveState();
+            alert('✅ Teams updated successfully!');
+        }
+
+        $('btnUpdateTeams').addEventListener('click', updateTeams);
+
+        ['inputTeamA','inputTeamB','inputTeamALogo','inputTeamBLogo','inputTeamAFlag','inputTeamBFlag'].forEach(id => {
+            $(id).addEventListener('change', updateTeams);
+        });
+
+        // ============================================
+        // স্কোর কন্ট্রোল
+        // ============================================
+        $('btnGoalA').addEventListener('click', ()=>{
+            state.scoreA++;
+            state.lastGoalTeam = 'A';
+            const scorer = $('inputGoalScorer').value || state.teamA || 'Player';
+            state.events.push({ minute: Math.floor(state.timer), icon: '⚽', text: `GOAL! ${scorer} (${state.teamA})` });
+            state.goalScorers.push({ name: scorer, minute: Math.floor(state.timer), type: '⚽' });
+            saveState();
+        });
+        
+        $('btnGoalB').addEventListener('click', ()=>{
+            state.scoreB++;
+            state.lastGoalTeam = 'B';
+            const scorer = $('inputGoalScorer').value || state.teamB || 'Player';
+            state.events.push({ minute: Math.floor(state.timer), icon: '⚽', text: `GOAL! ${scorer} (${state.teamB})` });
+            state.goalScorers.push({ name: scorer, minute: Math.floor(state.timer), type: '⚽' });
+            saveState();
+        });
+        
+        $('btnResetScore').addEventListener('click', ()=>{ 
+            state.scoreA=0; state.scoreB=0; 
+            state.goalScorers=[]; 
+            saveState(); 
+        });
+
+        // ============================================
+        // টাইমার কন্ট্রোল
+        // ============================================
+        $('btnTimerStart').addEventListener('click', ()=>{
+            if (!state.timerRunning) {
+                state.timerRunning = true;
+                state.timerInterval = setInterval(()=>{ 
+                    state.timer++; 
+                    saveState(); 
+                }, 1000);
+            }
+        });
+        
+        $('btnTimerPause').addEventListener('click', ()=>{
+            state.timerRunning = false; 
+            clearInterval(state.timerInterval);
+        });
+        
+        $('btnTimerReset').addEventListener('click', ()=>{
+            state.timerRunning = false; 
+            clearInterval(state.timerInterval); 
+            state.timer=0; 
+            saveState();
+        });
+
+        // ============================================
+        // স্ট্যাটাস
+        // ============================================
+        $('matchStatusSelect').addEventListener('change', (e)=>{
+            state.status = e.target.value;
+            saveState();
+        });
+
+        // ============================================
+        // ইভেন্ট
+        // ============================================
+        function addEventFromAdmin(type, icon = '📌') {
+            const min = Math.floor(state.timer);
+            let text = type;
+            if (type === 'Goal') { icon='⚽'; text=`Goal`; }
+            else if (type === 'Own Goal') { icon='🚫'; text=`Own Goal`; }
+            else if (type === 'Yellow') { icon='🟨'; text=`Yellow Card`; }
+            else if (type === 'Red') { icon='🟥'; text=`Red Card`; }
+            else if (type === 'Substitution') { icon='🔄'; text=`Substitution`; }
+            else if (type === 'VAR') { icon='📹'; text=`VAR Review`; }
+            else if (type === 'Penalty') { icon='⚽'; text=`Penalty`; }
+            state.events.push({ minute: min, icon, text });
+            if (state.events.length > 40) state.events.shift();
+            if (type === 'Goal') {
+                const scorer = $('inputGoalScorer').value || 'Player';
+                state.goalScorers.push({ name: scorer, minute: min, type: '⚽' });
+            }
+            saveState();
+        }
+        
+        $('btnAddGoal').addEventListener('click', ()=> addEventFromAdmin('Goal'));
+        $('btnAddOwnGoal').addEventListener('click', ()=> addEventFromAdmin('Own Goal'));
+        $('btnAddYellow').addEventListener('click', ()=> addEventFromAdmin('Yellow'));
+        $('btnAddRed').addEventListener('click', ()=> addEventFromAdmin('Red'));
+        $('btnAddSub').addEventListener('click', ()=> addEventFromAdmin('Substitution'));
+        $('btnAddVAR').addEventListener('click', ()=> addEventFromAdmin('VAR'));
+        $('btnPenalty').addEventListener('click', ()=> addEventFromAdmin('Penalty'));
+
+        // ============================================
+        // স্ট্যাটিস্টিক্স
+        // ============================================
+        $('btnUpdateStats').addEventListener('click', ()=>{
+            state.stats.possession = parseInt($('inputPossession').value) || 50;
+            state.stats.shots = parseInt($('inputShots').value) || 12;
+            state.stats.onTarget = parseInt($('inputOnTarget').value) || 6;
+            state.stats.corners = parseInt($('inputCorners').value) || 4;
+            state.momentum = parseInt($('inputMomentum').value) || 50;
+            saveState();
+        });
+
+        // ============================================
+        // গোল স্কোরার
+        // ============================================
+        $('btnAddGoalScorer').addEventListener('click', ()=>{
+            const name = $('inputGoalScorer').value || 'Player';
+            state.goalScorers.push({ name, minute: Math.floor(state.timer), type: '⚽' });
+            saveState();
+        });
+
+        // ============================================
+        // টিকার
+        // ============================================
+        $('btnUpdateTicker').addEventListener('click', ()=>{
+            const txt = $('inputTicker').value || '🏆 LIVE FOOTBALL';
+            localStorage.setItem('tickerText', txt + ' • ');
+        });
+
+        // ============================================
+        // চ্যাট
+        // ============================================
+        $('btnSendChat').addEventListener('click', ()=>{
+            const msg = $('inputChat').value;
+            if (msg) {
+                state.chatMessages = state.chatMessages || [];
+                state.chatMessages.push(msg);
+                saveState();
+                $('inputChat').value = '';
+            }
+        });
+        
+        $('btnToggleChat').addEventListener('click', ()=>{
+            state.chatVisible = !state.chatVisible;
+            saveState();
+        });
+
+        // ============================================
+        // ভিডিও কন্ট্রোল (Firebase-এ সেভ)
+        // ============================================
+        function convertToEmbedUrl(url) {
+            let embedUrl = url.trim();
+            if (embedUrl.includes('youtube.com/watch') || embedUrl.includes('youtu.be') || embedUrl.includes('youtube.com/live')) {
+                let videoId = null;
+                const watchMatch = embedUrl.match(/watch\?v=([^&]+)/);
+                if (watchMatch) videoId = watchMatch[1];
+                const shortMatch = embedUrl.match(/youtu\.be\/([^?]+)/);
+                if (shortMatch) videoId = shortMatch[1];
+                const liveMatch = embedUrl.match(/live\/([^?]+)/);
+                if (liveMatch) videoId = liveMatch[1];
+                const embedMatch = embedUrl.match(/embed\/([^?]+)/);
+                if (embedMatch) videoId = embedMatch[1];
+                if (videoId) {
+                    embedUrl = `https://www.youtube.com/embed/${videoId}?autoplay=1&mute=1&controls=0&modestbranding=1&rel=0`;
+                }
+            } else if (embedUrl.includes('twitch.tv')) {
+                const channel = embedUrl.replace('https://', '').replace('http://', '').replace('twitch.tv/', '').split('/')[0];
+                if (channel && !channel.includes('?')) {
+                    embedUrl = `https://player.twitch.tv/?channel=${channel}&autoplay=true&muted=true`;
+                }
+            } else if (embedUrl.includes('youtube.com/embed/') || embedUrl.includes('player.twitch.tv')) {
+                if (!embedUrl.includes('autoplay')) {
+                    embedUrl += (embedUrl.includes('?') ? '&' : '?') + 'autoplay=1&mute=1';
+                }
+            }
+            return embedUrl;
+        }
+
+        function playVideo() {
+            const file = document.getElementById('videoFile').files[0];
+            let url = document.getElementById('videoUrl').value.trim();
+            
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    try {
+                        const videoData = e.target.result;
+                        state.videoData = videoData;
+                        state.videoType = 'file';
+                        state.videoActive = true;
+                        document.getElementById('videoStatus').className = 'video-status active';
+                        document.getElementById('videoStatus').textContent = '▶️ Playing: ' + file.name;
+                        saveState();
+                    } catch(err) {
+                        document.getElementById('videoStatus').className = 'video-status error';
+                        document.getElementById('videoStatus').textContent = '❌ ' + err.message;
+                    }
+                };
+                reader.readAsDataURL(file);
+                return;
+            }
+            
+            if (!url) {
+                document.getElementById('videoStatus').className = 'video-status error';
+                document.getElementById('videoStatus').textContent = '❌ Select a file or enter a URL';
+                return;
+            }
+            
+            const embedUrl = convertToEmbedUrl(url);
+            state.videoUrl = embedUrl;
+            state.videoType = 'url';
+            state.videoActive = true;
+            document.getElementById('videoStatus').className = 'video-status active';
+            document.getElementById('videoStatus').textContent = '▶️ Playing live stream';
+            saveState();
+        }
+
+        function pauseVideo() {
+            state.videoPause = true;
+            document.getElementById('videoStatus').textContent = '⏸️ Video paused';
+            saveState();
+        }
+
+        function stopVideo() {
+            state.videoActive = false;
+            state.videoData = null;
+            state.videoUrl = null;
+            state.videoType = null;
+            document.getElementById('videoStatus').className = 'video-status';
+            document.getElementById('videoStatus').textContent = '⏹️ Video stopped';
+            saveState();
+        }
+
+        function toggleVideo() {
+            if (state.videoActive) {
+                stopVideo();
+            } else {
+                playVideo();
+            }
+        }
+
+        $('btnPlayVideo').addEventListener('click', playVideo);
+        $('btnPauseVideo').addEventListener('click', pauseVideo);
+        $('btnStopVideo').addEventListener('click', stopVideo);
+        $('btnToggleVideo').addEventListener('click', toggleVideo);
+
+        $('videoOpacity').addEventListener('input', (e)=>{
+            const val = e.target.value;
+            document.getElementById('opacityValue').textContent = val + '%';
+            state.videoOpacity = val;
+            saveState();
+        });
+
+        // ============================================
+        // VIEW কন্ট্রোল
+        // ============================================
+        $('btnFullscreen').addEventListener('click', ()=>{
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(()=>{});
+            } else {
+                document.exitFullscreen();
+            }
+        });
+        
+        $('btnGreenScreen').addEventListener('click', ()=>{
+            state.greenScreen = !state.greenScreen;
+            saveState();
+        });
+
+        $('btnPenaltyMode').addEventListener('click', ()=>{
+            state.penaltyMode = !state.penaltyMode;
+            if (!state.penaltyMode) {
+                state.penaltyScoreA = 0;
+                state.penaltyScoreB = 0;
+                state.penalties = [];
+            }
+            saveState();
+        });
+
+        // ============================================
+        // ম্যাচ ইনফো
+        // ============================================
+        function updateMatchInfo() {
+            state.stadium = $('inputStadium').value;
+            state.referee = $('inputReferee').value;
+            state.weather = $('inputWeather').value;
+            state.attendance = $('inputAttendance').value;
+            state.tournament = $('inputTournament').value;
+            saveState();
+        }
+
+        ['inputStadium','inputReferee','inputWeather','inputAttendance','inputTournament'].forEach(id => {
+            $(id).addEventListener('change', updateMatchInfo);
+        });
+
+        // ============================================
+        // কীবোর্ড শর্টকাট
+        // ============================================
+        document.addEventListener('keydown', function(e) {
+            if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+            switch(e.key.toLowerCase()) {
+                case ' ': e.preventDefault(); 
+                    if (state.timerRunning) { $('btnTimerPause').click(); } 
+                    else { $('btnTimerStart').click(); } 
+                    break;
+                case 'g': $('btnGoalA').click(); break;
+                case 'o': $('btnAddOwnGoal').click(); break;
+                case 'p': $('btnAddGoal').click(); break;
+                case 'y': $('btnAddYellow').click(); break;
+                case 'r': $('btnAddRed').click(); break;
+                case 's': $('btnAddSub').click(); break;
+                case 'v': $('btnAddVAR').click(); break;
+                case 'f': $('btnFullscreen').click(); break;
+                case 'm': $('btnAddGoalScorer').click(); break;
+            }
+        });
+
+        // ============================================
+        // ইনিশিয়ালাইজেশন
+        // ============================================
+        loadState();
+        if (state.events.length === 0) {
+            state.events.push({ minute: 0, icon: '🏁', text: 'Match Started' });
+            saveState();
+        }
+        
+        console.log('✅ Admin Panel Ready with Firebase!');
+        console.log('📝 Hotkeys:');
+        console.log('  - Space: Start/Pause Timer');
+        console.log('  - G: Goal A, P: Goal Event');
+        console.log('  - Y: Yellow, R: Red, S: Sub');
+        console.log('  - F: Fullscreen');
+    </script>
+</body>
+</html>
